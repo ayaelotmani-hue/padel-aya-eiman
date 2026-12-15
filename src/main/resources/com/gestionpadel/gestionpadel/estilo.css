@@ -1,0 +1,44 @@
+/* Estilo para toda la ventana */
+.root {
+    -fx-background-color: #f0f4f8; /* Un fondo gris azulado muy suave */
+    -fx-font-family: "Arial";       /* Tipo de letra limpio */
+}
+
+/* Estilo para los textos que acompañan a las cajas */
+.label {
+    -fx-font-size: 14px;
+    -fx-text-fill: #333333; /* Color gris oscuro, casi negro */
+}
+
+/* Estilo para las cajas de texto (inputs) */
+.text-field {
+    -fx-pref-width: 250px;     /* Forzamos a que tengan un ancho fijo cómodo */
+    -fx-padding: 6px;          /* Espacio interior para que el texto respire */
+}
+
+/* Estilo para el botón */
+.button {
+    -fx-background-color: #007bff; /* Color azul para el botón */
+    -fx-text-fill: white;          /* Texto en color blanco */
+    -fx-font-weight: bold;         /* Letra en negrita */
+    -fx-padding: 8px 20px;         /* Botón más grande y cómodo */
+}
+/* ---------- Tarjetas de tipos de pista ---------- */
+.tarjeta {
+    -fx-background-color: white;
+    -fx-padding: 10px;
+    -fx-background-radius: 10px;
+    -fx-border-color: #d0d7de;
+    -fx-border-radius: 10px;
+}
+
+.tarjeta-titulo {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.tarjeta-precio {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #007bff;
+}

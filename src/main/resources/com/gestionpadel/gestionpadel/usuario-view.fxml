@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.gestionpadel.gestionpadel.UsuarioController"
+            stylesheets="@estilo.css">
+
+    <!-- logo de nuestra app -->
+    <top>
+        <HBox spacing="15" alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="10" right="15" bottom="10" left="15"/>
+            </padding>
+
+            <Label text="GESTIÓN DE PÁDEL"/>
+            <Label fx:id="lblBienvenida"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Cerrar sesión" onAction="#onCerrarSesion"/>
+        </HBox>
+    </top>
+
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+
+            <!-- pestaña de reservar una pista -->
+            <Tab text="Reservar pista">
+
+                <!-- VBox grande -->
+                <VBox spacing="15">
+                    <padding>
+                        <Insets top="15" right="15" bottom="15" left="15"/>
+                    </padding>
+
+                    <Label text="Elige tu tipo de pista" styleClass="tarjeta-titulo"/>
+
+                    <!--las 4 tarjetas en fila usamos el hbox -->
+                    <HBox spacing="15">
+
+                        <!-- Tarjeta 1: Individual -->
+                        <VBox spacing="8" alignment="CENTER" styleClass="tarjeta">
+                            <ImageView fitWidth="180" fitHeight="120" preserveRatio="true">
+                                <image>
+                                    <Image url="@img/individual.png"/>
+                                </image>
+                            </ImageView>
+                            <Label text="Individual" styleClass="tarjeta-titulo"/>
+                            <Label text="Para partidos de 2 jugadores" wrapText="true" maxWidth="180" textAlignment="CENTER"/>
+                            <Label text="Capacidad: 2 jugadores"/>
+                            <Label text="16 €/hora" styleClass="tarjeta-precio"/>
+                            <Button text="Elegir" maxWidth="180" onAction="#onElegirIndividual"/>
+                        </VBox>
+
+                        <!-- Tarjeta 2: Exterior -->
+                        <VBox spacing="8" alignment="CENTER" styleClass="tarjeta">
+                            <ImageView fitWidth="180" fitHeight="120" preserveRatio="true">
+                                <image>
+                                    <Image url="@img/exterior.png"/>
+                                </image>
+                            </ImageView>
+                            <Label text="Exterior" styleClass="tarjeta-titulo"/>
+                            <Label text="Al aire libre, césped artificial" wrapText="true" maxWidth="180" textAlignment="CENTER"/>
+                            <Label text="Capacidad: 4 jugadores"/>
+                            <Label text="20 €/hora" styleClass="tarjeta-precio"/>
+                            <Button text="Elegir" maxWidth="180" onAction="#onElegirExterior"/>
+                        </VBox>
+
+                        <!-- Tarjeta 3: Panorámica -->
+                        <VBox spacing="8" alignment="CENTER" styleClass="tarjeta">
+                            <ImageView fitWidth="180" fitHeight="120" preserveRatio="true">
+                                <image>
+                                    <Image url="@img/panoramica.png"/>
+                                </image>
+                            </ImageView>
+                            <Label text="Panorámica" styleClass="tarjeta-titulo"/>
+                            <Label text="Todo cristal, máxima visibilidad" wrapText="true" maxWidth="180" textAlignment="CENTER"/>
+                            <Label text="Capacidad: 4 jugadores"/>
+                            <Label text="30 €/hora" styleClass="tarjeta-precio"/>
+                            <Button text="Elegir" maxWidth="180" onAction="#onElegirPanoramica"/>
+                        </VBox>
+
+                        <!-- Tarjeta 4: Premium -->
+                        <VBox spacing="8" alignment="CENTER" styleClass="tarjeta">
+                            <ImageView fitWidth="180" fitHeight="120" preserveRatio="true">
+                                <image>
+                                    <Image url="@img/premium.png"/>
+                                </image>
+                            </ImageView>
+                            <Label text="Premium" styleClass="tarjeta-titulo"/>
+                            <Label text="Cubierta, luz LED y césped top" wrapText="true" maxWidth="180" textAlignment="CENTER"/>
+                            <Label text="Capacidad: 4 jugadores"/>
+                            <Label text="40 €/hora" styleClass="tarjeta-precio"/>
+                            <Button text="Elegir" maxWidth="180" onAction="#onElegirPremium"/>
+                        </VBox>
+
+                    </HBox>
+
+                    <!-- la fila de la fecha -->
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="Fecha:"/>
+                        <DatePicker fx:id="dpFecha" onAction="#onCambiarFecha"/>
+                    </HBox>
+
+                    <!-- los botones de las horas -->
+                    <GridPane fx:id="gridHorarios" hgap="10" vgap="10"/>
+
+                    <Label fx:id="lblResumenReserva" styleClass="tarjeta-titulo"/>
+
+                    <Button text="Confirmar reserva" onAction="#onConfirmarReserva"/>
+
+                    <Label fx:id="lblMensaje"/>
+                </VBox>
+            </Tab>
+
+            <!-- pestaña de ver las reservas -->
+            <Tab text="Mis reservas">
+                <VBox spacing="15">
+                    <padding>
+                        <Insets top="15" right="15" bottom="15" left="15"/>
+                    </padding>
+
+                    <Label text="Mis reservas"/>
+
+                    <TableView fx:id="tablaReservas" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colIdReserva" text="ID" prefWidth="50"/>
+                            <TableColumn fx:id="colPista" text="Pista" prefWidth="150"/>
+                            <TableColumn fx:id="colFecha" text="Fecha" prefWidth="150"/>
+                            <TableColumn fx:id="colHora" text="Hora" prefWidth="100"/>
+                        </columns>
+                    </TableView>
+
+                    <Button text="Cancelar reserva" onAction="#onCancelarReserva"/>
+                </VBox>
+            </Tab>
+
+        </TabPane>
+    </center>
+
+</BorderPane>

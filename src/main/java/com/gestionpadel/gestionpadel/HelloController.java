@@ -1,0 +1,102 @@
+package com.gestionpadel.gestionpadel;
+
+import dao.UsuarioDAO;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
+import javafx.scene.paint.Color;
+import javafx.stage.Stage;
+import model.Usuario;
+
+import java.io.IOException;
+import java.sql.SQLException;
+
+public class HelloController {
+
+    @FXML
+    private TextField txtUsuario;
+
+    @FXML
+    private PasswordField txtPassword;
+
+    @FXML
+    private Label lblMensaje;
+
+    private final UsuarioDAO usuarioDAO = new UsuarioDAO();
+
+    @FXML
+    protected void onLoginButtonClick() {
+
+        String email = txtUsuario.getText().trim();
+        String contrasena = txtPassword.getText();
+
+        lblMensaje.setTextFill(Color.RED);
+
+        // Comprobamos si algún campo está vacío
+        if (email.isEmpty() || contrasena.isEmpty()) {
+            lblMensaje.setText("Por favor, rellena todos los campos.");
+
+        } else {
+            try {
+                Usuario usuario = usuarioDAO.login(email, contrasena);
+
+                if (usuario == null) {
+                    lblMensaje.setText("Email o contraseña incorrectos.");
+
+                } else if (usuario.esAdmin()) {
+                    abrirPanelAdmin(usuario);
+
+                } else {
+                    abrirPanelUsuario(usuario);
+                }
+
+            } catch (SQLException e) {
+                lblMensaje.setText("Error al conectar con la base de datos.");
+                e.printStackTrace();
+
+            } catch (IOException e) {
+                lblMensaje.setText("Error al abrir el panel.");
+                e.printStackTrace();
+            }
+        }
+    }
+
+    // Abrir el panel del administrador
+    private void abrirPanelAdmin(Usuario admin) throws IOException {
+
+        FXMLLoader loader = new FXMLLoader(
+                HelloApplication.class.getResource("admin-view.fxml"));
+
+        Scene scene = new Scene(loader.load(), 850, 550);
+
+        AdminController controller = loader.getController();
+        controller.setAdmin(admin);
+
+        Stage stage = (Stage) txtUsuario.getScene().getWindow();
+
+        stage.setTitle("Panel de administración");
+        stage.setScene(scene);
+        stage.centerOnScreen();
+    }
+
+    // Abrir el panel del usuario normal
+    private void abrirPanelUsuario(Usuario usuario) throws IOException {
+
+        FXMLLoader loader = new FXMLLoader(
+                HelloApplication.class.getResource("usuario-view.fxml"));
+
+        Scene scene = new Scene(loader.load(), 850, 550);
+
+        UsuarioController controller = loader.getController();
+        controller.setUsuario(usuario);
+
+        Stage stage = (Stage) txtUsuario.getScene().getWindow();
+
+        stage.setTitle("Panel de usuario");
+        stage.setScene(scene);
+        stage.centerOnScreen();
+    }
+}

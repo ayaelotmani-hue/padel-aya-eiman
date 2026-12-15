@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.gestionpadel.gestionpadel.AdminController"
+            stylesheets="@estilo.css">
+    <top>
+        <HBox spacing="15" alignment="CENTER_LEFT">
+            <padding><Insets top="10" right="15" bottom="10" left="15"/></padding>
+            <Label text="GESTIÓN DE PÁDEL" styleClass="titulo"/>
+            <Label fx:id="lblBienvenida"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Cerrar sesión" onAction="#onCerrarSesion"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+
+            <!-- los usuarios -->
+            <Tab text="Usuarios">
+                <HBox spacing="15">
+                    <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
+
+                    <TableView fx:id="tablaUsuarios" HBox.hgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colIdUsuario" text="ID" prefWidth="50"/>
+                            <TableColumn fx:id="colNombreUsuario" text="Nombre" prefWidth="140"/>
+                            <TableColumn fx:id="colEmailUsuario" text="Email" prefWidth="190"/>
+                            <TableColumn fx:id="colRolUsuario" text="Rol" prefWidth="80"/>
+                        </columns>
+                    </TableView>
+
+                    <VBox spacing="8" prefWidth="260">
+                        <Label text="Nombre:"/>
+                        <TextField fx:id="txtNombreUsuario"/>
+                        <Label text="Email:"/>
+                        <TextField fx:id="txtEmailUsuario"/>
+                        <Label text="Contraseña:"/>
+                        <TextField fx:id="txtPasswordUsuario"/>
+                        <Label text="Rol:"/>
+                        <ComboBox fx:id="cbRolUsuario" maxWidth="Infinity"/>
+
+                        <Button text="Añadir" onAction="#onAnadirUsuario" maxWidth="Infinity"/>
+                        <Button text="Modificar" onAction="#onModificarUsuario" maxWidth="Infinity"/>
+                        <Button text="Eliminar" onAction="#onEliminarUsuario" maxWidth="Infinity"/>
+                        <Button text="Limpiar" onAction="#limpiarUsuario" maxWidth="Infinity"/>
+                    </VBox>
+                </HBox>
+            </Tab>
+
+            <!-- las pistas -->
+            <Tab text="Pistas">
+                <HBox spacing="15">
+                    <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
+
+                    <TableView fx:id="tablaPistas" HBox.hgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colIdPista" text="ID" prefWidth="50"/>
+                            <TableColumn fx:id="colNombrePista" text="Nombre" prefWidth="130"/>
+                            <TableColumn fx:id="colTipoPista" text="Tipo" prefWidth="100"/>
+                            <TableColumn fx:id="colEstadoPista" text="Estado" prefWidth="120"/>
+                            <TableColumn fx:id="colPrecioPista" text="Precio (€)" prefWidth="80"/>
+                        </columns>
+                    </TableView>
+
+                    <VBox spacing="8" prefWidth="260">
+                        <Label text="Nombre:"/>
+                        <TextField fx:id="txtNombrePista"/>
+                        <Label text="Tipo (ej: Cristal, Muro...):"/>
+                        <TextField fx:id="txtTipoPista"/>
+                        <Label text="Precio por hora:"/>
+                        <TextField fx:id="txtPrecioPista"/>
+                        <Label text="Estado:"/>
+                        <ComboBox fx:id="cbEstadoPista" maxWidth="Infinity"/>
+
+                        <Button text="Añadir" onAction="#onAnadirPista" maxWidth="Infinity"/>
+                        <Button text="Modificar" onAction="#onModificarPista" maxWidth="Infinity"/>
+                        <Button text="Eliminar" onAction="#onEliminarPista" maxWidth="Infinity"/>
+                        <Button text="Limpiar" onAction="#limpiarPista" maxWidth="Infinity"/>
+                    </VBox>
+                </HBox>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>
