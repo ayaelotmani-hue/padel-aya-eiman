@@ -1,35 +1,149 @@
-/* Estilo para toda la ventana */
+/* ==================================================
+   PadelHub - hoja de estilos
+   Colores: azul #007bff, fondo gris azulado #f0f4f8
+   ================================================== */
+
+/* Toda la ventana */
 .root {
-    -fx-background-color: #f0f4f8; /* Un fondo gris azulado muy suave */
-    -fx-font-family: "Arial";       /* Tipo de letra limpio */
+    -fx-background-color: #f0f4f8;
+    -fx-font-family: "Arial";
 }
 
-/* Estilo para los textos que acompañan a las cajas */
+/* Textos normales */
 .label {
     -fx-font-size: 14px;
-    -fx-text-fill: #333333; /* Color gris oscuro, casi negro */
+    -fx-text-fill: #333333;
 }
 
-/* Estilo para las cajas de texto (inputs) */
+/* Cajas de texto */
 .text-field {
-    -fx-pref-width: 250px;     /* Forzamos a que tengan un ancho fijo cómodo */
-    -fx-padding: 6px;          /* Espacio interior para que el texto respire */
+    -fx-pref-width: 250px;
+    -fx-padding: 6px;
+    -fx-background-radius: 6px;
+    -fx-border-color: #d0d7de;
+    -fx-border-radius: 6px;
 }
 
-/* Estilo para el botón */
-.button {
-    -fx-background-color: #007bff; /* Color azul para el botón */
-    -fx-text-fill: white;          /* Texto en color blanco */
-    -fx-font-weight: bold;         /* Letra en negrita */
-    -fx-padding: 8px 20px;         /* Botón más grande y cómodo */
+.text-field:focused {
+    -fx-border-color: #007bff;
 }
+
+/* Botones azules */
+.button {
+    -fx-background-color: #007bff;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 20px;
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #0062cc; /* un poco más oscuro al pasar el ratón */
+}
+
+/* Desplegables y calendario */
+.combo-box, .date-picker {
+    -fx-background-radius: 6px;
+}
+
+/* ---------- Login ---------- */
+.login-tarjeta {
+    -fx-background-color: white;
+    -fx-background-radius: 12px;
+    -fx-border-color: #d0d7de;
+    -fx-border-radius: 12px;
+    -fx-padding: 25px;
+}
+
+/* ---------- Nombre de la app y eslogan ---------- */
+.titulo {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #007bff;
+}
+
+.eslogan {
+    -fx-font-size: 13px;
+    -fx-font-style: italic;
+    -fx-text-fill: #777777;
+}
+
+.subtitulo {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Cabecera de los paneles ---------- */
+.cabecera {
+    -fx-background-color: linear-gradient(to right, white, #e8f1ff);
+    -fx-border-color: transparent transparent #d0d7de transparent; /* solo línea abajo */
+}
+
+.titulo-cabecera {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #007bff;
+}
+
+/* ---------- Pestañas ---------- */
+.tab-pane .tab-header-background {
+    -fx-background-color: #f0f4f8;
+}
+
+.tab {
+    -fx-background-color: #e1e7ee;
+    -fx-background-radius: 6px 6px 0 0;
+    -fx-padding: 4px 12px;
+}
+
+.tab:selected {
+    -fx-background-color: #007bff;
+}
+
+.tab:selected .tab-label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Tablas ---------- */
+.table-view {
+    -fx-background-radius: 8px;
+    -fx-border-color: #d0d7de;
+    -fx-border-radius: 8px;
+}
+
+/* cabecera de las tablas en azul oscuro con letra blanca */
+.table-view .column-header,
+.table-view .column-header-background,
+.table-view .column-header-background .filler {
+    -fx-background-color: #0b3d91;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #007bff;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: white;
+}
+
 /* ---------- Tarjetas de tipos de pista ---------- */
 .tarjeta {
     -fx-background-color: white;
-    -fx-padding: 10px;
+    -fx-padding: 12px;
     -fx-background-radius: 10px;
     -fx-border-color: #d0d7de;
     -fx-border-radius: 10px;
+}
+
+.tarjeta:hover {
+    -fx-border-color: #007bff;
 }
 
 .tarjeta-titulo {
@@ -37,8 +151,246 @@
     -fx-font-weight: bold;
 }
 
+/* la descripción ocupa siempre 2 líneas, así todas las tarjetas miden igual */
+.tarjeta-desc {
+    -fx-min-height: 40px;
+    -fx-text-fill: #666666;
+}
+
 .tarjeta-precio {
     -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-text-fill: #007bff;
+}
+
+/* ---------- Botones de las horas ---------- */
+.hora {
+    -fx-background-color: white;
+    -fx-text-fill: #007bff;
+    -fx-border-color: #007bff;
+    -fx-border-radius: 6px;
+    -fx-pref-width: 80px;
+}
+
+.hora:hover {
+    -fx-background-color: #e8f1ff;
+}
+
+/* la hora elegida: azul lleno */
+.hora-elegida, .hora-elegida:hover {
+    -fx-background-color: #007bff;
+    -fx-text-fill: white;
+}
+
+/* hora ocupada o pasada: gris */
+.hora:disabled {
+    -fx-background-color: #e1e7ee;
+    -fx-text-fill: #999999;
+    -fx-border-color: #e1e7ee;
+    -fx-opacity: 1;
+}
+
+/* ---------- Resumen de la reserva y mensajes ---------- */
+.resumen {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #333333;
+}
+
+.mensaje-error {
+    -fx-text-fill: #d93025;
+}
+
+/* ==================================================
+   LOGIN (dos mitades)
+   ================================================== */
+
+/* mitad izquierda: la foto se recorta para no salirse */
+.login-izquierda {
+    -fx-background-color: #0b1f3a;
+    -fx-background-image: url("img/premium.png"); /* para cambiar la foto, cambia solo esta línea */
+    -fx-background-size: cover;
+    -fx-background-position: center;
+}
+
+/* capa azul oscuro transparente encima de la foto */
+.login-capa {
+    -fx-background-color: linear-gradient(to bottom, rgba(11,31,58,0.55), rgba(0,60,140,0.75));
+}
+
+.logo-blanco {
+    -fx-font-size: 46px;
+    -fx-font-weight: bold;
+    -fx-font-style: italic;
+    -fx-text-fill: white;
+}
+
+.logo-azul {
+    -fx-font-size: 46px;
+    -fx-font-weight: bold;
+    -fx-font-style: italic;
+    -fx-text-fill: #4da3ff;
+}
+
+.logo-eslogan {
+    -fx-font-size: 18px;
+    -fx-font-style: italic;
+    -fx-text-fill: white;
+}
+
+.logo-linea {
+    -fx-background-color: #c6f432; /* verde pelota de pádel */
+}
+
+/* tarjeta blanca del formulario */
+.login-tarjeta {
+    -fx-background-color: white;
+    -fx-background-radius: 18px;
+    -fx-padding: 30px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 20, 0, 0, 4);
+}
+
+/* círculo azul claro con el icono de usuario */
+.login-icono {
+    -fx-font-size: 30px;
+    -fx-text-fill: #007bff;
+    -fx-background-color: #e8f1ff;
+    -fx-background-radius: 50px;
+    -fx-min-width: 70px;
+    -fx-min-height: 70px;
+    -fx-alignment: center;
+}
+
+.login-titulo {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0b1f3a;
+}
+
+.login-subtitulo {
+    -fx-font-size: 15px;
+    -fx-text-fill: #555555;
+}
+
+/* un campo = borde redondeado con icono + caja de texto sin borde */
+.campo {
+    -fx-background-color: white;
+    -fx-border-color: #d0d7de;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 4px 12px;
+}
+
+.campo:focus-within {
+    -fx-border-color: #007bff;
+}
+
+.campo-icono {
+    -fx-font-size: 16px;
+    -fx-text-fill: #555555;
+}
+
+.campo-texto, .campo-texto:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-pref-width: 260px;
+    -fx-font-size: 14px;
+}
+
+.boton-entrar {
+    -fx-font-size: 16px;
+    -fx-padding: 12px;
+    -fx-background-radius: 10px;
+}
+
+.hyperlink {
+    -fx-text-fill: #007bff;
+}
+
+/* ==================================================
+   PANELES (admin y usuario): menú lateral + tarjetas
+   ================================================== */
+
+/* menú lateral azul oscuro */
+.menu-lateral {
+    -fx-background-color: linear-gradient(to bottom, #0b1f3a, #0b3d91);
+}
+
+.menu-logo-blanco {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-font-style: italic;
+    -fx-text-fill: white;
+}
+
+.menu-logo-azul {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-font-style: italic;
+    -fx-text-fill: #4da3ff;
+}
+
+.menu-eslogan {
+    -fx-font-size: 12px;
+    -fx-font-style: italic;
+    -fx-text-fill: #c6f432; /* verde pelota */
+    -fx-alignment: center;
+}
+
+/* botones del menú: transparentes, y el marcado en azul */
+.menu-boton {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-alignment: center-left;
+    -fx-padding: 10px 14px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.menu-boton:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+}
+
+.menu-boton:selected {
+    -fx-background-color: #007bff;
+    -fx-font-weight: bold;
+}
+
+/* título grande de la cabecera */
+.titulo-panel {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0b1f3a;
+}
+
+.subtitulo-panel {
+    -fx-font-size: 14px;
+    -fx-text-fill: #666666;
+}
+
+/* el formulario de la derecha en una tarjeta blanca */
+.form-tarjeta {
+    -fx-background-color: white;
+    -fx-background-radius: 12px;
+    -fx-padding: 16px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 12, 0, 0, 3);
+}
+
+.form-titulo {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0b1f3a;
+}
+
+/* botones blancos con borde azul (Modificar, Eliminar, Limpiar...) */
+.boton-secundario {
+    -fx-background-color: white;
+    -fx-text-fill: #007bff;
+    -fx-border-color: #007bff;
+    -fx-border-radius: 6px;
+}
+
+.boton-secundario:hover {
+    -fx-background-color: #e8f1ff;
 }

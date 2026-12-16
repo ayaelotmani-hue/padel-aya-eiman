@@ -16,6 +16,9 @@ public class Reserva {
     // para poder enseñar el nombre de la pista en la tabla "Mis reservas"
     private String nombrePista;
 
+    // Tampoco es una columna: el nombre de quien ha reservado (para el admin)
+    private String nombreUsuario;
+
     public Reserva(int idReserva, LocalDate fecha, LocalTime horaInicio, LocalTime horaFin,
                    int idUsuario, int idPista) {
         this.idReserva = idReserva;
@@ -80,6 +83,14 @@ public class Reserva {
 
     public void setNombrePista(String nombrePista) {
         this.nombrePista = nombrePista;
+    }
+
+    public String getNombreUsuario() {
+        return nombreUsuario;
+    }
+
+    public void setNombreUsuario(String nombreUsuario) {
+        this.nombreUsuario = nombreUsuario;
     }
 
     // Para la tabla: "08/01/2027" en vez de "2027-01-08"

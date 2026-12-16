@@ -15,55 +15,70 @@ import java.util.List;
  */
 public class PistaDAO {
 
-    // READ: lista todas las pistas
+    // READ: lista todas las pistas con el nombre y el precio de su tipo (JOIN)
     public List<Pista> listar() throws SQLException {
         List<Pista> lista = new ArrayList<>();
-        String sql = "SELECT * FROM pistas ORDER BY idPista";
+        String sql = "SELECT p.*, t.nombre AS tipo, t.precio "
+                + "FROM pistas p JOIN tipos_pista t ON p.idTipo = t.idTipo "
+                + "ORDER BY t.precio, p.nombre";
 
         try (Connection con = Conexion.conectar();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                lista.add(new Pista(
+                Pista p = new Pista(
                         rs.getInt("idPista"),
                         rs.getString("nombre"),
                         rs.getString("estado"),
-                        rs.getString("tipo"),
-                        rs.getDouble("precio")
-                ));
+                        rs.getInt("idTipo")
+                );
+                p.setTipo(rs.getString("tipo"));
+                p.setPrecio(rs.getDouble("precio"));
+                lista.add(p);
             }
         }
         return lista;
     }
 
-    // CREATE
+    // CREATE: la pista solo guarda el idTipo, el precio está en tipos_pista
     public void insertar(Pista p) throws SQLException {
-        String sql = "INSERT INTO pistas (nombre, estado, tipo, precio) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO pistas (nombre, estado, idTipo) VALUES (?, ?, ?)";
 
         try (Connection con = Conexion.conectar();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, p.getNombre());
             ps.setString(2, p.getEstado());
-            ps.setString(3, p.getTipo());
-            ps.setDouble(4, p.getPrecio());
+            ps.setInt(3, p.getIdTipo());
             ps.executeUpdate();
         }
     }
 
     // UPDATE
     public void actualizar(Pista p) throws SQLException {
-        String sql = "UPDATE pistas SET nombre = ?, estado = ?, tipo = ?, precio = ? WHERE idPista = ?";
+        String sql = "UPDATE pistas SET nombre = ?, estado = ?, idTipo = ? WHERE idPista = ?";
 
         try (Connection con = Conexion.conectar();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, p.getNombre());
             ps.setString(2, p.getEstado());
-            ps.setString(3, p.getTipo());
-            ps.setDouble(4, p.getPrecio());
-            ps.setInt(5, p.getIdPista());
+            ps.setInt(3, p.getIdTipo());
+            ps.setInt(4, p.getIdPista());
+            ps.executeUpdate();
+        }
+    }
+
+    // Cambia solo el estado de una pista (DISPONIBLE o MANTENIMIENTO)
+    public void cambiarEstado(int idPista, String estado) throws SQLException {
+        String sql = "UPDATE pistas SET estado = ? WHERE idPista = ?";
+
+        try (Connection con = Conexion.conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, estado);
+            ps.setInt(2, idPista);
             ps.executeUpdate();
         }
     }

@@ -1,49 +1,68 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.PasswordField?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
 
-<VBox alignment="CENTER"
-      spacing="10.0"
-      prefWidth="380.0"
-      prefHeight="400.0"
-      xmlns="http://javafx.com/javafx/21"
+<!-- Login en dos mitades: HBox = una al lado de la otra -->
+<HBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.gestionpadel.gestionpadel.HelloController"
-      stylesheets="@estilo.css">
+      stylesheets="@estilo.css"
+      prefWidth="900" prefHeight="560">
 
-    <padding>
-        <Insets top="20.0"
-                right="20.0"
-                bottom="20.0"
-                left="20.0"/>
-    </padding>
+    <!-- ========== MITAD IZQUIERDA: foto + logo ========== -->
+    <!-- StackPane = las cosas van UNA ENCIMA DE OTRA (foto, capa azul, textos) -->
+    <StackPane prefWidth="420" minWidth="420" styleClass="login-izquierda">
 
-    <Label text="GESTIÓN DE PÁDEL"
-           styleClass="titulo"/>
+        <!-- la foto de fondo está en el CSS (.login-izquierda) -->
 
-    <Label text="Iniciar sesión"
-           styleClass="subtitulo"/>
+        <!-- 1. una capa azul oscuro transparente encima de la foto -->
+        <Region styleClass="login-capa"/>
 
-    <Label text="Usuario:"/>
+        <!-- 2. el logo y el eslogan encima de todo -->
+        <VBox alignment="CENTER" spacing="8">
+            <HBox alignment="CENTER">
+                <Label text="Padel" styleClass="logo-blanco"/>
+                <Label text="Hub" styleClass="logo-azul"/>
+            </HBox>
+            <Label text="Reserva. Juega. Repite." styleClass="logo-eslogan"/>
+            <Region styleClass="logo-linea" maxWidth="120" minHeight="3" maxHeight="3"/>
+        </VBox>
+    </StackPane>
 
-    <TextField fx:id="txtUsuario"
-               promptText="Introduce tu usuario"
-               prefWidth="280.0"/>
+    <!-- ========== MITAD DERECHA: el formulario ========== -->
+    <VBox alignment="CENTER" HBox.hgrow="ALWAYS">
+        <padding>
+            <Insets top="30" right="40" bottom="30" left="40"/>
+        </padding>
 
-    <Label text="Contraseña:"/>
+        <!-- la tarjeta blanca -->
+        <VBox alignment="CENTER" spacing="14" styleClass="login-tarjeta" maxWidth="400">
 
-    <PasswordField fx:id="txtPassword"
-                   promptText="Introduce tu contraseña"
-                   prefWidth="280.0"/>
+            <Label text="👤" styleClass="login-icono"/>
 
-    <Button fx:id="btnLogin" onAction="#onLoginButtonClick" text="Entrar" />
+            <Label text="Iniciar sesión" styleClass="login-titulo"/>
+            <Label text="Bienvenido a PadelHub" styleClass="login-subtitulo"/>
 
-    <Label fx:id="lblMensaje"
-           wrapText="true"/>
+            <!-- cada campo es un HBox: icono + caja de texto -->
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="campo">
+                <Label text="✉" styleClass="campo-icono"/>
+                <TextField fx:id="txtUsuario" promptText="Email" HBox.hgrow="ALWAYS" styleClass="campo-texto"/>
+            </HBox>
 
-</VBox>
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="campo">
+                <Label text="🔒" styleClass="campo-icono"/>
+                <PasswordField fx:id="txtPassword" promptText="Contraseña" HBox.hgrow="ALWAYS" styleClass="campo-texto"/>
+            </HBox>
+
+            <Button fx:id="btnLogin" text="Entrar" onAction="#onLoginButtonClick"
+                    maxWidth="Infinity" styleClass="boton-entrar" defaultButton="true"/>
+
+            <Hyperlink text="¿Olvidaste tu contraseña?" onAction="#onOlvidarContrasena"/>
+
+            <Label fx:id="lblMensaje" wrapText="true"/>
+        </VBox>
+    </VBox>
+</HBox>

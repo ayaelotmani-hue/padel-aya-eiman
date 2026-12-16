@@ -1,6 +1,7 @@
 package com.gestionpadel.gestionpadel;
 
 import dao.ReservaDAO;
+import dao.TipoPistaDAO;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -8,14 +9,19 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import model.Reserva;
+import model.TipoPista;
 import model.Usuario;
 
 import java.io.IOException;
@@ -24,6 +30,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -33,13 +41,20 @@ public class UsuarioController {
 
     // ---------- Cables con el FXML (fx:id) ----------
     @FXML private Label lblBienvenida;
+    @FXML private ToggleGroup grupoMenu;   // botones del menú lateral
+    @FXML private TabPane tabPanel;
     @FXML private DatePicker dpFecha;
     @FXML private GridPane gridHorarios;
     @FXML private Label lblResumenReserva;
     @FXML private Label lblMensaje;
 
+    // precios de las 4 tarjetas (se leen de la tabla tipos_pista)
+    @FXML private Label lblPrecioIndividual;
+    @FXML private Label lblPrecioExterior;
+    @FXML private Label lblPrecioPanoramica;
+    @FXML private Label lblPrecioPremium;
+
     @FXML private TableView<Reserva> tablaReservas;
-    @FXML private TableColumn<Reserva, Integer> colIdReserva;
     @FXML private TableColumn<Reserva, String> colPista;
     @FXML private TableColumn<Reserva, String> colFecha;
     @FXML private TableColumn<Reserva, String> colHora;
@@ -52,22 +67,54 @@ public class UsuarioController {
     // ---------- Datos de la pantalla ----------
     private Usuario usuario;        // el usuario que ha iniciado sesión
     private String tipoElegido;     // null mientras no se haya elegido ninguna tarjeta
-    private int precioElegido;
+    private double precioElegido;
     private LocalTime horaElegida;  // null mientras no se haya elegido ninguna hora
 
     private final ReservaDAO reservaDAO = new ReservaDAO();
+    private final TipoPistaDAO tipoPistaDAO = new TipoPistaDAO();
+    private List<TipoPista> tipos = new ArrayList<>(); // los 4 tipos con su precio
     private final DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     // Se ejecuta automáticamente al cargar el FXML
     @FXML
     public void initialize() {
+        // Si se cambia de pestaña, se marca el botón del menú que está en la misma posición
+        tabPanel.getSelectionModel().selectedIndexProperty().addListener(
+                (obs, vieja, nueva) -> grupoMenu.getToggles().get(nueva.intValue()).setSelected(true)
+        );
+
         // Columnas de "Mis reservas": el texto es el nombre del getter sin "get"
-        colIdReserva.setCellValueFactory(new PropertyValueFactory<>("idReserva"));
         colPista.setCellValueFactory(new PropertyValueFactory<>("nombrePista"));
         colFecha.setCellValueFactory(new PropertyValueFactory<>("fechaTexto"));
         colHora.setCellValueFactory(new PropertyValueFactory<>("horario"));
 
+        // El calendario empieza en HOY (o mañana si ya ha cerrado el club)
+        // y los días pasados salen desactivados
+        if (LocalTime.now().getHour() >= HORA_CIERRE - 1) {
+            dpFecha.setValue(LocalDate.now().plusDays(1));
+        } else {
+            dpFecha.setValue(LocalDate.now());
+        }
+        dpFecha.setEditable(false); // solo se puede elegir con el calendario
+        dpFecha.setDayCellFactory(calendario -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate dia, boolean vacio) {
+                super.updateItem(dia, vacio);
+                setDisable(vacio || dia.isBefore(LocalDate.now()));
+            }
+        });
+
+        cargarPrecios();
         actualizarResumen();
+    }
+
+    // Un botón del menú lateral: abre la pestaña que está en su misma posición
+    @FXML
+    private void onMenu(javafx.event.ActionEvent evento) {
+        ToggleButton boton = (ToggleButton) evento.getSource();
+        boton.setSelected(true); // que no se desmarque si se pulsa dos veces
+        int posicion = grupoMenu.getToggles().indexOf(boton);
+        tabPanel.getSelectionModel().select(posicion);
     }
 
     // Lo llama HelloController después del login.
@@ -85,28 +132,62 @@ public class UsuarioController {
     // ---------- Botones "Elegir" de cada tarjeta ----------
     @FXML
     private void onElegirIndividual() {
-        seleccionarTipo("Individual", 16);
+        seleccionarTipo("Individual");
     }
 
     @FXML
     private void onElegirExterior() {
-        seleccionarTipo("Exterior", 20);
+        seleccionarTipo("Exterior");
     }
 
     @FXML
     private void onElegirPanoramica() {
-        seleccionarTipo("Panorámica", 30);
+        seleccionarTipo("Panorámica");
     }
 
     @FXML
     private void onElegirPremium() {
-        seleccionarTipo("Premium", 40);
+        seleccionarTipo("Premium");
+    }
+
+    // Lee los tipos de la base de datos y escribe el precio en cada tarjeta
+    private void cargarPrecios() {
+        try {
+            tipos = tipoPistaDAO.listar();
+            lblPrecioIndividual.setText(textoPrecio(buscarPrecio("Individual")) + " €/hora");
+            lblPrecioExterior.setText(textoPrecio(buscarPrecio("Exterior")) + " €/hora");
+            lblPrecioPanoramica.setText(textoPrecio(buscarPrecio("Panorámica")) + " €/hora");
+            lblPrecioPremium.setText(textoPrecio(buscarPrecio("Premium")) + " €/hora");
+        } catch (SQLException e) {
+            lblMensaje.setText("No se han podido cargar los precios.");
+            e.printStackTrace();
+        }
+    }
+
+    // Busca en la lista el precio del tipo que tiene ese nombre
+    private double buscarPrecio(String nombreTipo) {
+        double precio = 0;
+        for (TipoPista t : tipos) {
+            if (t.getNombre().equals(nombreTipo)) {
+                precio = t.getPrecio();
+            }
+        }
+        return precio;
+    }
+
+    // 16.0 -> "16"   y   25.5 -> "25.5"
+    private String textoPrecio(double precio) {
+        String texto = String.valueOf(precio);
+        if (precio == Math.floor(precio)) {
+            texto = String.valueOf((int) precio);
+        }
+        return texto;
     }
 
     // Guarda el tipo elegido y vuelve a pintar las horas
-    private void seleccionarTipo(String tipo, int precio) {
+    private void seleccionarTipo(String tipo) {
         tipoElegido = tipo;
-        precioElegido = precio;
+        precioElegido = buscarPrecio(tipo);
         horaElegida = null;
         lblMensaje.setText("");
         cargarHoras();
@@ -130,20 +211,31 @@ public class UsuarioController {
         if (tipoElegido != null && fecha != null) {
             try {
                 int posicion = 0;
+                int libres = 0;
                 for (int h = HORA_APERTURA; h < HORA_CIERRE; h++) {
                     LocalTime hora = LocalTime.of(h, 0);
                     Button boton = new Button(hora.toString());   // "09:00", "10:00"...
+                    boton.getStyleClass().add("hora");            // estilo de botón de hora (CSS)
 
                     boolean yaPasada = LocalDateTime.of(fecha, hora).isBefore(LocalDateTime.now());
                     boolean hayPistaLibre = !yaPasada
                             && reservaDAO.buscarPistaLibre(tipoElegido, fecha, hora) != 0;
 
+                    if (hayPistaLibre) {
+                        libres++;
+                    }
+
                     boton.setDisable(!hayPistaLibre);          // si no hay pista libre, botón gris
-                    boton.setOnAction(e -> elegirHora(hora));  // al pulsarlo, se elige esta hora
+                    boton.setOnAction(e -> elegirHora(hora, boton));  // al pulsarlo, se elige esta hora
 
                     // columna y fila dentro de la cuadrícula
                     gridHorarios.add(boton, posicion % HORAS_POR_FILA, posicion / HORAS_POR_FILA);
                     posicion++;
+                }
+
+                // Si todas las horas están en gris, avisamos al usuario
+                if (libres == 0) {
+                    lblMensaje.setText("No quedan horas libres de " + tipoElegido + " ese día. Prueba otra fecha.");
                 }
             } catch (SQLException e) {
                 lblMensaje.setText("No se han podido consultar las horas libres.");
@@ -152,8 +244,15 @@ public class UsuarioController {
         }
     }
 
-    private void elegirHora(LocalTime hora) {
+    private void elegirHora(LocalTime hora, Button botonPulsado) {
         horaElegida = hora;
+
+        // Quitamos el color de "elegida" a todas las horas y se lo ponemos solo a la pulsada
+        for (javafx.scene.Node nodo : gridHorarios.getChildren()) {
+            nodo.getStyleClass().remove("hora-elegida");
+        }
+        botonPulsado.getStyleClass().add("hora-elegida");
+
         lblMensaje.setText("");
         actualizarResumen();
     }
@@ -173,7 +272,7 @@ public class UsuarioController {
             lblResumenReserva.setText("Has elegido: " + tipoElegido
                     + " — " + fecha.format(formatoFecha)
                     + " — " + horaElegida + " a " + horaElegida.plusHours(1)
-                    + " — " + precioElegido + " €");
+                    + " — " + textoPrecio(precioElegido) + " €");
         }
     }
 
@@ -256,9 +355,9 @@ public class UsuarioController {
     private void onCerrarSesion() {
         try {
             FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("hello-view.fxml"));
-            Scene scene = new Scene(loader.load(), 380, 400);
+            Scene scene = new Scene(loader.load(), 900, 560);
             Stage stage = (Stage) lblBienvenida.getScene().getWindow();
-            stage.setTitle("Gestión de pádel");
+            stage.setTitle("PadelHub");
             stage.setScene(scene);
             stage.centerOnScreen();
         } catch (IOException e) {

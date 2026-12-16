@@ -22,9 +22,11 @@ public class ReservaDAO {
     // Busca una pista LIBRE de un tipo, un día y una hora.
     // Devuelve su idPista, o 0 si no queda ninguna libre.
     public int buscarPistaLibre(String tipo, LocalDate fecha, LocalTime hora) throws SQLException {
-        String sql = "SELECT idPista FROM pistas "
-                + "WHERE tipo = ? AND estado = 'DISPONIBLE' "
-                + "AND idPista NOT IN ("
+        // JOIN con tipos_pista para poder buscar por el NOMBRE del tipo ("Premium"...)
+        String sql = "SELECT p.idPista FROM pistas p "
+                + "JOIN tipos_pista t ON p.idTipo = t.idTipo "
+                + "WHERE t.nombre = ? AND p.estado = 'DISPONIBLE' "
+                + "AND p.idPista NOT IN ("
                 + "    SELECT idPista FROM reservas WHERE fecha = ? AND horaInicio = ?"
                 + ") "
                 + "LIMIT 1";
@@ -85,10 +87,12 @@ public class ReservaDAO {
         return lista;
     }
 
-    // READ: todas las reservas (para el administrador)
+    // READ: todas las reservas (para el administrador), con el nombre de la pista y del usuario
     public List<Reserva> listarTodas() throws SQLException {
-        String sql = "SELECT r.*, p.nombre AS nombrePista "
-                + "FROM reservas r JOIN pistas p ON r.idPista = p.idPista "
+        String sql = "SELECT r.*, p.nombre AS nombrePista, u.nombre AS nombreUsuario "
+                + "FROM reservas r "
+                + "JOIN pistas p ON r.idPista = p.idPista "
+                + "JOIN usuarios u ON r.idUsuario = u.idUsuario "
                 + "ORDER BY r.fecha, r.horaInicio";
         List<Reserva> lista = new ArrayList<>();
 
@@ -97,10 +101,34 @@ public class ReservaDAO {
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                lista.add(crearReserva(rs));
+                Reserva r = crearReserva(rs);
+                r.setNombreUsuario(rs.getString("nombreUsuario"));
+                lista.add(r);
             }
         }
         return lista;
+    }
+
+    // ¿Está libre ESTA pista ese día a esa hora? (para que el admin bloquee horas)
+    public boolean estaLibre(int idPista, LocalDate fecha, LocalTime hora) throws SQLException {
+        String sql = "SELECT COUNT(*) AS total FROM reservas "
+                + "WHERE idPista = ? AND fecha = ? AND horaInicio = ?";
+        boolean libre = false;
+
+        try (Connection con = Conexion.conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, idPista);
+            ps.setDate(2, Date.valueOf(fecha));
+            ps.setTime(3, Time.valueOf(hora));
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    libre = rs.getInt("total") == 0;
+                }
+            }
+        }
+        return libre;
     }
 
     // DELETE

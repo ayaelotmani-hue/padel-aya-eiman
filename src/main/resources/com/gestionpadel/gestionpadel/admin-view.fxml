@@ -8,18 +8,46 @@
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.gestionpadel.gestionpadel.AdminController"
             stylesheets="@estilo.css">
-    <top>
-        <HBox spacing="15" alignment="CENTER_LEFT">
-            <padding><Insets top="10" right="15" bottom="10" left="15"/></padding>
-            <Label text="GESTIÓN DE PÁDEL" styleClass="titulo"/>
-            <Label fx:id="lblBienvenida"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Button text="Cerrar sesión" onAction="#onCerrarSesion"/>
-        </HBox>
-    </top>
+    <!-- lista de botones del menú: solo uno puede estar marcado -->
+    <fx:define>
+        <ToggleGroup fx:id="grupoMenu"/>
+    </fx:define>
 
+    <!-- ========== MENÚ LATERAL (azul oscuro) ========== -->
+    <left>
+        <VBox spacing="6" prefWidth="200" styleClass="menu-lateral">
+            <padding><Insets top="25" right="12" bottom="20" left="12"/></padding>
+
+            <HBox alignment="CENTER">
+                <Label text="Padel" styleClass="menu-logo-blanco"/>
+                <Label text="Hub" styleClass="menu-logo-azul"/>
+            </HBox>
+            <Label text="Reserva. Juega. Repite." styleClass="menu-eslogan" maxWidth="Infinity"/>
+            <Region minHeight="20"/>
+
+            <!-- cada botón abre la pestaña que está en la misma posición -->
+            <ToggleButton text="👥   Usuarios" toggleGroup="$grupoMenu" onAction="#onMenu" styleClass="menu-boton" maxWidth="Infinity" selected="true"/>
+            <ToggleButton text="🎾   Pistas" toggleGroup="$grupoMenu" onAction="#onMenu" styleClass="menu-boton" maxWidth="Infinity"/>
+            <ToggleButton text="🏷   Tipos de pista" toggleGroup="$grupoMenu" onAction="#onMenu" styleClass="menu-boton" maxWidth="Infinity"/>
+            <ToggleButton text="📅   Reservas" toggleGroup="$grupoMenu" onAction="#onMenu" styleClass="menu-boton" maxWidth="Infinity"/>
+            <ToggleButton text="🔧   Mantenimiento" toggleGroup="$grupoMenu" onAction="#onMenu" styleClass="menu-boton" maxWidth="Infinity"/>
+        </VBox>
+    </left>
+
+    <!-- ========== CENTRO: cabecera arriba y pestañas debajo ========== -->
     <center>
-        <TabPane tabClosingPolicy="UNAVAILABLE">
+    <VBox>
+        <HBox spacing="15" alignment="CENTER_LEFT" styleClass="cabecera">
+            <padding><Insets top="15" right="20" bottom="15" left="20"/></padding>
+            <VBox>
+                <Label text="Panel de administración" styleClass="titulo-panel"/>
+                <Label fx:id="lblBienvenida" styleClass="subtitulo-panel"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="⏻  Cerrar sesión" onAction="#onCerrarSesion"/>
+        </HBox>
+
+        <TabPane fx:id="tabPanel" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
 
             <!-- los usuarios -->
             <Tab text="Usuarios">
@@ -27,15 +55,16 @@
                     <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
 
                     <TableView fx:id="tablaUsuarios" HBox.hgrow="ALWAYS">
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                         <columns>
-                            <TableColumn fx:id="colIdUsuario" text="ID" prefWidth="50"/>
-                            <TableColumn fx:id="colNombreUsuario" text="Nombre" prefWidth="140"/>
-                            <TableColumn fx:id="colEmailUsuario" text="Email" prefWidth="190"/>
-                            <TableColumn fx:id="colRolUsuario" text="Rol" prefWidth="80"/>
+                            <TableColumn fx:id="colNombreUsuario" text="Nombre" prefWidth="160"/>
+                            <TableColumn fx:id="colEmailUsuario" text="Email" prefWidth="220"/>
+                            <TableColumn fx:id="colRolUsuario" text="Rol" prefWidth="90"/>
                         </columns>
                     </TableView>
 
-                    <VBox spacing="8" prefWidth="260">
+                    <VBox spacing="8" prefWidth="260" styleClass="form-tarjeta">
+                        <Label text="Usuario" styleClass="form-titulo"/>
                         <Label text="Nombre:"/>
                         <TextField fx:id="txtNombreUsuario"/>
                         <Label text="Email:"/>
@@ -45,10 +74,10 @@
                         <Label text="Rol:"/>
                         <ComboBox fx:id="cbRolUsuario" maxWidth="Infinity"/>
 
-                        <Button text="Añadir" onAction="#onAnadirUsuario" maxWidth="Infinity"/>
-                        <Button text="Modificar" onAction="#onModificarUsuario" maxWidth="Infinity"/>
-                        <Button text="Eliminar" onAction="#onEliminarUsuario" maxWidth="Infinity"/>
-                        <Button text="Limpiar" onAction="#limpiarUsuario" maxWidth="Infinity"/>
+                        <Button text="＋  Añadir" onAction="#onAnadirUsuario" maxWidth="Infinity"/>
+                        <Button text="✎  Modificar" styleClass="boton-secundario" onAction="#onModificarUsuario" maxWidth="Infinity"/>
+                        <Button text="🗑  Eliminar" styleClass="boton-secundario" onAction="#onEliminarUsuario" maxWidth="Infinity"/>
+                        <Button text="✕  Limpiar" styleClass="boton-secundario" onAction="#limpiarUsuario" maxWidth="Infinity"/>
                     </VBox>
                 </HBox>
             </Tab>
@@ -59,32 +88,118 @@
                     <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
 
                     <TableView fx:id="tablaPistas" HBox.hgrow="ALWAYS">
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                         <columns>
-                            <TableColumn fx:id="colIdPista" text="ID" prefWidth="50"/>
-                            <TableColumn fx:id="colNombrePista" text="Nombre" prefWidth="130"/>
-                            <TableColumn fx:id="colTipoPista" text="Tipo" prefWidth="100"/>
-                            <TableColumn fx:id="colEstadoPista" text="Estado" prefWidth="120"/>
-                            <TableColumn fx:id="colPrecioPista" text="Precio (€)" prefWidth="80"/>
+                            <TableColumn fx:id="colNombrePista" text="Nombre" prefWidth="150"/>
+                            <TableColumn fx:id="colTipoPista" text="Tipo" prefWidth="120"/>
+                            <TableColumn fx:id="colEstadoPista" text="Estado" prefWidth="130"/>
+                            <TableColumn fx:id="colPrecioPista" text="Precio (€)" prefWidth="90"/>
                         </columns>
                     </TableView>
 
-                    <VBox spacing="8" prefWidth="260">
+                    <VBox spacing="8" prefWidth="260" styleClass="form-tarjeta">
+                        <Label text="Pista" styleClass="form-titulo"/>
                         <Label text="Nombre:"/>
                         <TextField fx:id="txtNombrePista"/>
-                        <Label text="Tipo (ej: Cristal, Muro...):"/>
-                        <TextField fx:id="txtTipoPista"/>
-                        <Label text="Precio por hora:"/>
-                        <TextField fx:id="txtPrecioPista"/>
+                        <Label text="Tipo (el precio va con el tipo):"/>
+                        <ComboBox fx:id="cbTipoPista" maxWidth="Infinity"/>
                         <Label text="Estado:"/>
                         <ComboBox fx:id="cbEstadoPista" maxWidth="Infinity"/>
 
-                        <Button text="Añadir" onAction="#onAnadirPista" maxWidth="Infinity"/>
-                        <Button text="Modificar" onAction="#onModificarPista" maxWidth="Infinity"/>
-                        <Button text="Eliminar" onAction="#onEliminarPista" maxWidth="Infinity"/>
-                        <Button text="Limpiar" onAction="#limpiarPista" maxWidth="Infinity"/>
+                        <Button text="＋  Añadir" onAction="#onAnadirPista" maxWidth="Infinity"/>
+                        <Button text="✎  Modificar" styleClass="boton-secundario" onAction="#onModificarPista" maxWidth="Infinity"/>
+                        <Button text="🗑  Eliminar" styleClass="boton-secundario" onAction="#onEliminarPista" maxWidth="Infinity"/>
+                        <Button text="✕  Limpiar" styleClass="boton-secundario" onAction="#limpiarPista" maxWidth="Infinity"/>
+                    </VBox>
+                </HBox>
+            </Tab>
+
+            <!-- los tipos de pista: aquí se cambia el precio de todas las pistas de un tipo -->
+            <Tab text="Tipos de pista">
+                <HBox spacing="15">
+                    <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
+
+                    <TableView fx:id="tablaTipos" HBox.hgrow="ALWAYS">
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                        <columns>
+                            <TableColumn fx:id="colNombreTipo" text="Tipo" prefWidth="110"/>
+                            <TableColumn fx:id="colDescTipo" text="Descripción" prefWidth="220"/>
+                            <TableColumn fx:id="colCapacidadTipo" text="Jugadores" prefWidth="80"/>
+                            <TableColumn fx:id="colPrecioTipo" text="Precio (€)" prefWidth="80"/>
+                        </columns>
+                    </TableView>
+
+                    <VBox spacing="8" prefWidth="260" styleClass="form-tarjeta">
+                        <Label text="Tipo de pista" styleClass="form-titulo"/>
+                        <Label text="Selecciona un tipo de la tabla"/>
+                        <Label text="Nuevo precio por hora:"/>
+                        <TextField fx:id="txtPrecioTipo"/>
+                        <Button text="Cambiar precio" onAction="#onCambiarPrecioTipo" maxWidth="Infinity"/>
+                    </VBox>
+                </HBox>
+            </Tab>
+
+            <!-- todas las reservas: anular y bloquear horas -->
+            <Tab text="Reservas">
+                <HBox spacing="15">
+                    <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
+
+                    <TableView fx:id="tablaReservas" HBox.hgrow="ALWAYS">
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                        <columns>
+                            <TableColumn fx:id="colUsuarioReserva" text="Usuario" prefWidth="130"/>
+                            <TableColumn fx:id="colPistaReserva" text="Pista" prefWidth="130"/>
+                            <TableColumn fx:id="colFechaReserva" text="Fecha" prefWidth="110"/>
+                            <TableColumn fx:id="colHoraReserva" text="Hora" prefWidth="120"/>
+                        </columns>
+                    </TableView>
+
+                    <VBox spacing="8" prefWidth="260" styleClass="form-tarjeta">
+                        <Label text="Reservas" styleClass="form-titulo"/>
+                        <Button text="✕  Anular reserva" styleClass="boton-secundario" onAction="#onAnularReserva" maxWidth="Infinity"/>
+
+                        <Label text="Bloquear una hora" styleClass="form-titulo"/>
+                        <Label text="Pista:"/>
+                        <ComboBox fx:id="cbPistaBloqueo" maxWidth="Infinity"/>
+                        <Label text="Fecha:"/>
+                        <DatePicker fx:id="dpFechaBloqueo" maxWidth="Infinity"/>
+                        <Label text="Hora:"/>
+                        <ComboBox fx:id="cbHoraBloqueo" maxWidth="Infinity"/>
+                        <Button text="Bloquear hora" onAction="#onBloquearHora" maxWidth="Infinity"/>
+                    </VBox>
+                </HBox>
+            </Tab>
+
+            <!-- mantenimiento de las pistas -->
+            <Tab text="Mantenimiento">
+                <HBox spacing="15">
+                    <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
+
+                    <TableView fx:id="tablaMantenimientos" HBox.hgrow="ALWAYS">
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                        <columns>
+                            <TableColumn fx:id="colPistaMant" text="Pista" prefWidth="130"/>
+                            <TableColumn fx:id="colTipoMant" text="Trabajo" prefWidth="170"/>
+                            <TableColumn fx:id="colInicioMant" text="Inicio" prefWidth="100"/>
+                            <TableColumn fx:id="colFinMant" text="Fin" prefWidth="100"/>
+                        </columns>
+                    </TableView>
+
+                    <VBox spacing="8" prefWidth="260" styleClass="form-tarjeta">
+                        <Label text="Mantenimiento" styleClass="form-titulo"/>
+                        <Label text="Pista:"/>
+                        <ComboBox fx:id="cbPistaMant" maxWidth="Infinity"/>
+                        <Label text="Trabajo (ej: cambio de césped):"/>
+                        <TextField fx:id="txtTipoMant"/>
+                        <Label text="Fecha de inicio:"/>
+                        <DatePicker fx:id="dpInicioMant" maxWidth="Infinity"/>
+
+                        <Button text="Empezar mantenimiento" onAction="#onEmpezarMantenimiento" maxWidth="Infinity"/>
+                        <Button text="✔  Finalizar mantenimiento" styleClass="boton-secundario" onAction="#onFinalizarMantenimiento" maxWidth="Infinity"/>
                     </VBox>
                 </HBox>
             </Tab>
         </TabPane>
+    </VBox>
     </center>
 </BorderPane>

@@ -10,23 +10,43 @@
             fx:controller="com.gestionpadel.gestionpadel.UsuarioController"
             stylesheets="@estilo.css">
 
-    <!-- logo de nuestra app -->
-    <top>
-        <HBox spacing="15" alignment="CENTER_LEFT">
-            <padding>
-                <Insets top="10" right="15" bottom="10" left="15"/>
-            </padding>
+    <!-- lista de botones del menú: solo uno puede estar marcado -->
+    <fx:define>
+        <ToggleGroup fx:id="grupoMenu"/>
+    </fx:define>
 
-            <Label text="GESTIÓN DE PÁDEL"/>
-            <Label fx:id="lblBienvenida"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Button text="Cerrar sesión" onAction="#onCerrarSesion"/>
-        </HBox>
-    </top>
+    <!-- ========== MENÚ LATERAL (azul oscuro) ========== -->
+    <left>
+        <VBox spacing="6" prefWidth="200" styleClass="menu-lateral">
+            <padding><Insets top="25" right="12" bottom="20" left="12"/></padding>
 
+            <HBox alignment="CENTER">
+                <Label text="Padel" styleClass="menu-logo-blanco"/>
+                <Label text="Hub" styleClass="menu-logo-azul"/>
+            </HBox>
+            <Label text="Reserva. Juega. Repite." styleClass="menu-eslogan" maxWidth="Infinity"/>
+            <Region minHeight="20"/>
 
+            <!-- cada botón abre la pestaña que está en la misma posición -->
+            <ToggleButton text="🎾   Reservar pista" toggleGroup="$grupoMenu" onAction="#onMenu" styleClass="menu-boton" maxWidth="Infinity" selected="true"/>
+            <ToggleButton text="📅   Mis reservas" toggleGroup="$grupoMenu" onAction="#onMenu" styleClass="menu-boton" maxWidth="Infinity"/>
+        </VBox>
+    </left>
+
+    <!-- ========== CENTRO: cabecera arriba y pestañas debajo ========== -->
     <center>
-        <TabPane tabClosingPolicy="UNAVAILABLE">
+    <VBox>
+        <HBox spacing="15" alignment="CENTER_LEFT" styleClass="cabecera">
+            <padding><Insets top="15" right="20" bottom="15" left="20"/></padding>
+            <VBox>
+                <Label text="Reserva tu pista" styleClass="titulo-panel"/>
+                <Label fx:id="lblBienvenida" styleClass="subtitulo-panel"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="⏻  Cerrar sesión" onAction="#onCerrarSesion"/>
+        </HBox>
+
+        <TabPane fx:id="tabPanel" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
 
             <!-- pestaña de reservar una pista -->
             <Tab text="Reservar pista">
@@ -50,9 +70,9 @@
                                 </image>
                             </ImageView>
                             <Label text="Individual" styleClass="tarjeta-titulo"/>
-                            <Label text="Para partidos de 2 jugadores" wrapText="true" maxWidth="180" textAlignment="CENTER"/>
+                            <Label text="Para partidos de 2 jugadores" wrapText="true" maxWidth="180" textAlignment="CENTER" styleClass="tarjeta-desc"/>
                             <Label text="Capacidad: 2 jugadores"/>
-                            <Label text="16 €/hora" styleClass="tarjeta-precio"/>
+                            <Label fx:id="lblPrecioIndividual" styleClass="tarjeta-precio"/>
                             <Button text="Elegir" maxWidth="180" onAction="#onElegirIndividual"/>
                         </VBox>
 
@@ -64,9 +84,9 @@
                                 </image>
                             </ImageView>
                             <Label text="Exterior" styleClass="tarjeta-titulo"/>
-                            <Label text="Al aire libre, césped artificial" wrapText="true" maxWidth="180" textAlignment="CENTER"/>
+                            <Label text="Al aire libre, césped artificial" wrapText="true" maxWidth="180" textAlignment="CENTER" styleClass="tarjeta-desc"/>
                             <Label text="Capacidad: 4 jugadores"/>
-                            <Label text="20 €/hora" styleClass="tarjeta-precio"/>
+                            <Label fx:id="lblPrecioExterior" styleClass="tarjeta-precio"/>
                             <Button text="Elegir" maxWidth="180" onAction="#onElegirExterior"/>
                         </VBox>
 
@@ -78,9 +98,9 @@
                                 </image>
                             </ImageView>
                             <Label text="Panorámica" styleClass="tarjeta-titulo"/>
-                            <Label text="Todo cristal, máxima visibilidad" wrapText="true" maxWidth="180" textAlignment="CENTER"/>
+                            <Label text="Todo cristal, máxima visibilidad" wrapText="true" maxWidth="180" textAlignment="CENTER" styleClass="tarjeta-desc"/>
                             <Label text="Capacidad: 4 jugadores"/>
-                            <Label text="30 €/hora" styleClass="tarjeta-precio"/>
+                            <Label fx:id="lblPrecioPanoramica" styleClass="tarjeta-precio"/>
                             <Button text="Elegir" maxWidth="180" onAction="#onElegirPanoramica"/>
                         </VBox>
 
@@ -92,9 +112,9 @@
                                 </image>
                             </ImageView>
                             <Label text="Premium" styleClass="tarjeta-titulo"/>
-                            <Label text="Cubierta, luz LED y césped top" wrapText="true" maxWidth="180" textAlignment="CENTER"/>
+                            <Label text="Cubierta, luz LED y césped top" wrapText="true" maxWidth="180" textAlignment="CENTER" styleClass="tarjeta-desc"/>
                             <Label text="Capacidad: 4 jugadores"/>
-                            <Label text="40 €/hora" styleClass="tarjeta-precio"/>
+                            <Label fx:id="lblPrecioPremium" styleClass="tarjeta-precio"/>
                             <Button text="Elegir" maxWidth="180" onAction="#onElegirPremium"/>
                         </VBox>
 
@@ -109,11 +129,11 @@
                     <!-- los botones de las horas -->
                     <GridPane fx:id="gridHorarios" hgap="10" vgap="10"/>
 
-                    <Label fx:id="lblResumenReserva" styleClass="tarjeta-titulo"/>
+                    <Label fx:id="lblResumenReserva" styleClass="resumen"/>
 
-                    <Button text="Confirmar reserva" onAction="#onConfirmarReserva"/>
+                    <Button text="✔  Confirmar reserva" onAction="#onConfirmarReserva"/>
 
-                    <Label fx:id="lblMensaje"/>
+                    <Label fx:id="lblMensaje" styleClass="mensaje-error"/>
                 </VBox>
             </Tab>
 
@@ -124,22 +144,23 @@
                         <Insets top="15" right="15" bottom="15" left="15"/>
                     </padding>
 
-                    <Label text="Mis reservas"/>
+                    <Label text="Mis reservas" styleClass="subtitulo"/>
 
                     <TableView fx:id="tablaReservas" VBox.vgrow="ALWAYS">
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                         <columns>
-                            <TableColumn fx:id="colIdReserva" text="ID" prefWidth="50"/>
                             <TableColumn fx:id="colPista" text="Pista" prefWidth="150"/>
                             <TableColumn fx:id="colFecha" text="Fecha" prefWidth="150"/>
                             <TableColumn fx:id="colHora" text="Hora" prefWidth="100"/>
                         </columns>
                     </TableView>
 
-                    <Button text="Cancelar reserva" onAction="#onCancelarReserva"/>
+                    <Button text="✕  Cancelar reserva" styleClass="boton-secundario" onAction="#onCancelarReserva"/>
                 </VBox>
             </Tab>
 
         </TabPane>
+    </VBox>
     </center>
 
 </BorderPane>
